@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dashboard_studio_pro.Dashboard">
+        <div class="o_dsp h-100 overflow-auto" t-ref="root">
+            <div class="o_dsp_bar d-flex align-items-center gap-2 px-4 py-3 border-bottom bg-view">
+                <i class="fa fa-th-large text-primary fs-4"/>
+                <select class="form-select o_dsp_select" t-on-change="onSelect" t-if="state.list.length">
+                    <t t-foreach="state.list" t-as="d" t-key="d.id">
+                        <option t-att-value="d.id" t-att-selected="d.id === state.id" t-out="d.name"/>
+                    </t>
+                </select>
+                <div class="ms-auto d-flex gap-2">
+                    <button class="btn btn-light" t-on-click="() => this.load()" title="Refresh"><i class="fa fa-refresh"/></button>
+                    <button t-if="state.data" t-attf-class="btn #{ai.open ? 'btn-dark' : 'btn-light'}" t-on-click="() => this.ai.open = !this.ai.open" title="AI assistant">
+                        <i class="fa fa-magic me-1"/>AI</button>
+                    <button class="btn btn-light" t-if="state.data" t-on-click="() => this.exportXlsx()" title="Export to Excel"><i class="fa fa-file-excel-o"/></button>
+                    <button class="btn btn-light" t-if="state.data" t-on-click="() => this.print()" title="Print / save as PDF"><i class="fa fa-print"/></button>
+                    <button class="btn btn-light" t-if="state.data and state.data.items.length" t-on-click="() => this.exportPng()" title="Download as image (PNG)"><i class="fa fa-file-image-o"/></button>
+                    <button class="btn btn-light" t-if="state.data and state.data.items.length" t-on-click="() => this.slideStart()" title="Present as slides"><i class="fa fa-television"/></button>
+                    <button class="btn btn-light" t-on-click="() => this.toggleFull()" t-att-title="state.full ? 'Exit full screen' : 'Full screen'">
+                        <i t-attf-class="fa #{state.full ? 'fa-compress' : 'fa-expand'}"/></button>
+                    <t t-if="state.data and state.data.designer">
+                        <button t-attf-class="btn #{state.layout ? 'btn-success' : 'btn-light'}" t-on-click="() => this.toggleLayout()">
+                            <i t-attf-class="fa #{state.layout ? 'fa-check' : 'fa-arrows'} me-1"/><t t-out="state.layout ? 'Done' : 'Layout'"/></button>
+                        <button class="btn btn-light" t-on-click="() => this.templates()" title="Add a ready-made dashboard"><i class="fa fa-magic"/></button>
+                        <button class="btn btn-primary" t-on-click="() => this.edit()"><i class="fa fa-pencil me-1"/>Edit</button>
+                    </t>
+                </div>
+            </div>
+            <div t-if="state.data" class="o_dsp_filters d-flex flex-wrap align-items-center gap-2 px-4 pt-3">
+                <i class="fa fa-calendar text-muted"/>
+                <select class="form-select form-select-sm w-auto" t-on-change="(ev) => this.setOpt('preset', ev.target.value)">
+                    <t t-foreach="state.data.presets" t-as="p" t-key="p[0]">
+                        <option t-att-value="p[0]" t-att-selected="p[0] === state.opts.preset" t-out="p[1]"/>
+                    </t>
+                </select>
+                <t t-if="state.opts.preset === 'custom'">
+                    <input type="date" class="form-control form-control-sm w-auto" t-att-value="state.opts.start" t-on-change="(ev) => this.setOpt('start', ev.target.value)"/>
+                    <span class="text-muted">to</span>
+                    <input type="date" class="form-control form-control-sm w-auto" t-att-value="state.opts.end" t-on-change="(ev) => this.setOpt('end', ev.target.value)"/>
+                </t>
+                <label class="o_dsp_compare d-flex align-items-center gap-1 ms-1" t-if="state.opts.preset and state.opts.preset !== 'all'">
+                    <input type="checkbox" class="form-check-input mt-0" t-att-checked="state.opts.compare" t-on-change="(ev) => this.setOpt('compare', ev.target.checked)"/>
+                    <span>Compare with previous period</span>
+                </label>
+                <t t-foreach="state.data.filters" t-as="f" t-key="f.id">
+                    <select class="form-select form-select-sm w-auto o_dsp_ffilter" t-on-change="(ev) => this.setFilter(f.id, ev.target.value)">
+                        <option value="">All <t t-out="f.name"/></option>
+                        <t t-foreach="f.choices" t-as="c" t-key="c[0]">
+                            <option t-att-value="c[0]" t-att-selected="(state.opts.filters[f.id] || [])[0] === c[0]" t-out="c[1]"/>
+                        </t>
+                    </select>
+                </t>
+                <span t-if="state.data.auto_refresh" class="ms-auto small text-muted"><i class="fa fa-clock-o me-1"/>Auto-refresh on</span>
+            </div>
+            <div t-if="ai.open and state.data" class="o_dsp_ai mx-4 mt-3 p-3">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <t t-if="state.data.designer">
+                        <input class="form-control flex-grow-1" style="min-width: 260px; max-width: 640px" placeholder="Ask for a chart, e.g. revenue by month this year"
+                               t-model="ai.question" t-on-keydown="(ev) => ev.key === 'Enter' and this.aiAsk()"/>
+                        <button class="btn btn-primary" t-att-disabled="ai.busy" t-on-click="() => this.aiAsk()"><i class="fa fa-plus me-1"/>Create chart</button>
+                    </t>
+                    <button class="btn btn-secondary" t-att-disabled="ai.busy" t-on-click="() => this.aiInsights()"><i class="fa fa-lightbulb-o me-1"/>Explain this dashboard</button>
+                    <span t-if="ai.busy" class="text-muted"><i class="fa fa-spinner fa-spin me-1"/>Thinking...</span>
+                </div>
+                <div class="o_dsp_chat mt-3">
+                    <div t-foreach="ai.chat" t-as="m" t-key="m_index" t-attf-class="o_dsp_msg #{m.role}" t-out="m.text"/>
+                    <div class="d-flex gap-2 mt-2">
+                        <input class="form-control" placeholder="Ask the AI consultant about this data, e.g. which region is falling behind?"
+                               t-model="ai.msg" t-on-keydown="(ev) => ev.key === 'Enter' and this.aiChat()"/>
+                        <button class="btn btn-primary" t-att-disabled="ai.busy" t-on-click="() => this.aiChat()"><i class="fa fa-paper-plane"/></button>
+                    </div>
+                </div>
+                <ul t-if="ai.insights.length" class="mt-3 mb-0 o_dsp_insights">
+                    <li t-foreach="ai.insights" t-as="ins" t-key="ins_index" t-out="ins"/>
+                </ul>
+            </div>
+            <div t-if="!state.list.length" class="o_view_nocontent">
+                <div class="o_nocontent_help">
+                    <p class="o_view_nocontent_smiling_face">Create your first dashboard</p>
+                    <p>Add KPIs and charts from any Odoo data, then open them here.</p>
+                    <button class="btn btn-primary me-2" t-on-click="() => this.templates()">Use a ready-made dashboard</button>
+                    <button class="btn btn-secondary" t-on-click="() => this.edit()">Start from scratch</button>
+                </div>
+            </div>
+            <t t-elif="state.data">
+                <p t-if="state.data.description" class="px-4 pt-3 mb-0 text-muted" t-out="state.data.description"/>
+                <div t-if="state.layout" class="mx-4 mt-3 alert alert-info py-2 mb-0"><i class="fa fa-info-circle me-1"/>Drag a card to move it. Drag the corner <i class="fa fa-expand"/> to resize. Changes are saved automatically.</div>
+                <div t-if="state.slide !== null" class="o_dsp_slidebar d-flex align-items-center gap-2 px-4 pt-3">
+                    <button class="btn btn-light" t-on-click="() => this.slideGo(-1)" t-att-disabled="state.slide === 0"><i class="fa fa-chevron-left"/></button>
+                    <span class="fw-semibold"><t t-out="state.slide + 1"/> / <t t-out="state.data.items.length"/></span>
+                    <button class="btn btn-light" t-on-click="() => this.slideGo(1)" t-att-disabled="state.slide === state.data.items.length - 1"><i class="fa fa-chevron-right"/></button>
+                    <button class="btn btn-secondary ms-auto" t-on-click="() => this.slideStop()"><i class="fa fa-times me-1"/>Exit slides</button>
+                </div>
+                <div t-attf-class="o_dsp_grid p-4 #{state.layout ? 'o_dsp_layout' : ''} #{state.slide !== null ? 'o_dsp_slides' : ''}">
+                    <t t-foreach="state.data.items" t-as="item" t-key="item.id">
+                        <div t-if="state.slide === null or state.slide === item_index" t-attf-class="o_dsp_card o_dsp_h_#{item.height} o_dsp_#{item.type}" t-attf-style="grid-column: span #{item.width}; --dsp-c: #{item.color}"
+                             t-att-draggable="state.layout ? 'true' : 'false'" t-on-dragstart="(ev) => this.onDragStart(ev, item)"
+                             t-on-dragover="(ev) => this.onDragOver(ev, item)" t-on-drop="(ev) => this.onDrop(ev)" t-on-dragend="(ev) => this.onDrop(ev)">
+                            <span t-if="state.layout" class="o_dsp_resize" title="Resize" t-on-pointerdown="(ev) => this.onResizeStart(ev, item)"><i class="fa fa-expand"/></span>
+                            <div class="o_dsp_title"><span t-out="item.name"/></div>
+                            <div t-if="item.error" class="o_dsp_error"><i class="fa fa-exclamation-triangle me-1"/><t t-out="item.error"/></div>
+                            <t t-elif="item.type === 'kpi'">
+                                <div class="o_dsp_num o_dsp_click" title="Show records" t-on-click="() => this.drill(item)" t-out="num(item, item.total)"/>
+                                <div class="o_dsp_sub">
+                                    <t t-if="item.trend !== null">
+                                        <span t-attf-class="o_dsp_trend #{item.trend >= 0 ? 'up' : 'down'}"><i t-attf-class="fa fa-arrow-#{item.trend >= 0 ? 'up' : 'down'} me-1"/><t t-out="Math.abs(item.trend)"/>%</span>
+                                        <span class="ms-1" t-out="item.trend_label"/>
+                                    </t>
+                                    <t t-else="" t-out="item.measure"/>
+                                </div>
+                            </t>
+                            <t t-elif="item.type === 'gauge'">
+                                <div class="o_dsp_canvas o_dsp_gwrap o_dsp_click" title="Show records" t-on-click="() => this.drill(item)"><canvas t-att-data-item="item.id"/>
+                                    <div class="o_dsp_gauge_txt"><b t-out="gaugePct(item) + '%'"/><small>of <t t-out="num(item, item.target)"/></small></div>
+                                </div>
+                                <div class="o_dsp_sub text-center" t-out="num(item, item.total)"/>
+                            </t>
+                            <div t-elif="item.type === 'table'" class="o_dsp_table">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Group</th><th class="text-end" t-out="item.measure"/><th class="text-end">Share</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="item.labels" t-as="label" t-key="label_index" class="o_dsp_click" t-on-click="() => this.drill(item, label_index)">
+                                            <td t-out="label"/>
+                                            <td class="text-end fw-semibold" t-out="num(item, item.values[label_index])"/>
+                                            <td class="text-end"><span class="o_dsp_bar_bg"><span class="o_dsp_bar_fg" t-attf-style="width: #{share(item, item.values[label_index])}%"/></span><t t-out="share(item, item.values[label_index])"/>%</td>
+                                        </tr>
+                                        <tr t-if="!item.labels.length"><td colspan="3" class="text-muted text-center">No data yet</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <t t-elif="item.type === 'bullet'">
+                                <div class="o_dsp_num o_dsp_click" t-on-click="() => this.drill(item)" t-out="num(item, item.total)"/>
+                                <div class="o_dsp_bbar"><span t-attf-style="width: #{Math.min(100, gaugePct(item))}%"/><i style="left: 100%"/></div>
+                                <div class="o_dsp_sub"><t t-out="gaugePct(item)"/>% of target <t t-out="num(item, item.target)"/></div>
+                            </t>
+                            <t t-elif="item.type === 'kpi_target'">
+                                <div class="o_dsp_num" t-out="num(item, item.total)"/>
+                                <div class="o_dsp_bbar"><span t-attf-style="width: #{Math.min(100, item.kpi.pct)}%"/></div>
+                                <div class="o_dsp_sub"><t t-out="item.kpi.pct"/>% of <t t-out="num(item, item.target)"/> · <t t-out="item.kpi.period"/></div>
+                                <table t-if="item.kpi.children.length" class="table table-sm mt-2 mb-0 small">
+                                    <tr t-foreach="item.kpi.children" t-as="c" t-key="c_index"><td t-out="c[0]"/><td class="text-end" t-out="fmt(c[1])"/><td class="text-end" t-out="c[3] + '%'"/></tr>
+                                </table>
+                            </t>
+                            <div t-elif="item.type === 'heatmap'" class="o_dsp_table">
+                                <table class="table table-sm mb-0 o_dsp_heat">
+                                    <thead><tr><th/><th t-foreach="item.series" t-as="s" t-key="s_index" class="text-end" t-out="s.label"/></tr></thead>
+                                    <tbody><tr t-foreach="item.labels" t-as="label" t-key="label_index" class="o_dsp_click" t-on-click="() => this.drill(item, label_index)">
+                                        <td t-out="label"/>
+                                        <td t-foreach="item.series" t-as="s" t-key="s_index" class="text-end" t-att-style="heat(item, s.values[label_index])" t-out="fmt(s.values[label_index])"/>
+                                    </tr></tbody>
+                                </table>
+                            </div>
+                            <div t-elif="item.type === 'records'" class="o_dsp_table">
+                                <table class="table table-sm mb-0">
+                                    <tr t-foreach="item.rows" t-as="r" t-key="r[0]" class="o_dsp_click" t-on-click="() => this.openRecord(item, r[0])">
+                                        <td t-out="r[1]"/><td class="text-end fw-semibold" t-if="r[2] !== false" t-out="num(item, r[2])"/>
+                                    </tr>
+                                    <tr t-if="!item.rows.length"><td class="text-muted text-center">No data yet</td></tr>
+                                </table>
+                            </div>
+                            <iframe t-elif="item.type === 'iframe'" class="o_dsp_iframe" t-att-src="item.url" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" loading="lazy"/>
+                            <div t-else="" class="o_dsp_canvas">
+                                <canvas t-att-data-item="item.id"/>
+                                <div t-if="!item.labels.length" class="o_dsp_empty">No data yet</div>
+                            </div>
+                            <div t-if="state.slide !== null and item.notes" class="o_dsp_notes" t-out="item.notes"/>
+                        </div>
+                    </t>
+                    <div t-if="!state.data.items.length" class="o_dsp_card" style="grid-column: span 12">
+                        <div class="text-muted">This dashboard has no items yet. Click <b>Edit</b> to add KPIs and charts.</div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

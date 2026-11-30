@@ -1,0 +1,3 @@
+<odoo>
+    <function model="dsp.dashboard" name="_dsp_demo"/>
+</odoo>

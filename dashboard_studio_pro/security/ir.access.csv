@@ -1,0 +1,17 @@
+id,name,model_id,group_id/id,operation,domain
+access_dsp_dashboard_user,dsp.dashboard user,dsp.dashboard,group_dsp_user,r,"['|', '&', ('user_ids', '=', False), ('group_ids', '=', False), '|', ('user_ids', 'in', user.id), ('group_ids', 'in', user.all_group_ids.ids)]"
+access_dsp_dashboard_manager,dsp.dashboard manager,dsp.dashboard,group_dsp_manager,crud,
+access_dsp_item_user,dsp.item user,dsp.item,group_dsp_user,r,"['|', '&', ('dashboard_id.user_ids', '=', False), ('dashboard_id.group_ids', '=', False), '|', ('dashboard_id.user_ids', 'in', user.id), ('dashboard_id.group_ids', 'in', user.all_group_ids.ids)]"
+access_dsp_item_manager,dsp.item manager,dsp.item,group_dsp_manager,crud,
+access_dsp_ir_model_manager,ir.model dsp,ir.model,group_dsp_manager,r,
+access_dsp_ir_fields_user,ir.model.fields dsp,ir.model.fields,group_dsp_user,r,
+access_dsp_filter_user,dsp.filter user,dsp.filter,group_dsp_user,r,
+access_dsp_filter_manager,dsp.filter manager,dsp.filter,group_dsp_manager,crud,
+access_dsp_template_wizard,dsp.template.wizard,dsp.template.wizard,group_dsp_manager,crud,
+access_dsp_kpi_user,dsp.kpi user,dsp.kpi,group_dsp_user,r,
+access_dsp_kpi_manager,dsp.kpi manager,dsp.kpi,group_dsp_manager,crud,
+access_dsp_kpi_value_user,dsp.kpi.value user,dsp.kpi.value,group_dsp_user,r,
+access_dsp_kpi_value_manager,dsp.kpi.value manager,dsp.kpi.value,group_dsp_manager,crud,
+access_dsp_dataset_user,dsp.dataset user,dsp.dataset,group_dsp_user,r,
+access_dsp_dataset_manager,dsp.dataset manager,dsp.dataset,group_dsp_manager,crud,
+rule_dsp_dashboard_company,Dashboards: companies,dsp.dashboard,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
