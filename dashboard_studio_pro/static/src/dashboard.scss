@@ -1,0 +1,52 @@
+.o_dsp {
+    background: #f4f6fb;
+    .o_dsp_select { max-width: 340px; font-weight: 600; }
+@media print { .o_main_navbar { display: none !important; } .o_action_manager, .o_dsp { overflow: visible !important; height: auto !important; } }
+    .o_dsp_grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+    .o_dsp_card {
+        position: relative; background: #fff; border: 1px solid rgba(4, 8, 22, .07); border-radius: 16px; padding: 18px 20px;
+        box-shadow: 0 10px 30px -22px rgba(4, 8, 22, .35); display: flex; flex-direction: column; min-width: 0;
+        &.o_dsp_kpi { border-top: 4px solid var(--dsp-c, #1d4ed8); }
+    }
+    .o_dsp_title { font-weight: 600; color: #1f2937; margin-bottom: 10px; }
+    .o_dsp_num { font-size: 38px; font-weight: 700; letter-spacing: -.02em; color: var(--dsp-c, #1d4ed8); line-height: 1.1; }
+    .o_dsp_sub { color: #6b7280; font-size: 13px; margin-top: 4px; }
+    .o_dsp_canvas { position: relative; flex: 1; min-height: 0; }
+    .o_dsp_h_s .o_dsp_canvas { height: 180px; }
+    .o_dsp_h_m .o_dsp_canvas { height: 280px; }
+    .o_dsp_h_l .o_dsp_canvas { height: 400px; }
+    .o_dsp_empty { position: absolute; inset: 0; display: grid; place-items: center; color: #9ca3af; }
+    .o_dsp_error { color: #b91c1c; background: #fef2f2; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .o_dsp_trend { font-weight: 600; &.up { color: #16a34a; } &.down { color: #dc2626; } }
+    .o_dsp_gwrap { height: 150px !important; flex: none; }
+    .o_dsp_gauge_txt { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; b { display: block; font-size: 30px; line-height: 1; color: #111827; } small { color: #6b7280; } }
+    .o_dsp_table { overflow: auto; max-height: 340px; th { color: #6b7280; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; } }
+    .o_dsp_bar_bg { display: inline-block; width: 60px; height: 6px; border-radius: 6px; background: #eef2ff; margin-right: 8px; vertical-align: middle; overflow: hidden; }
+    .o_dsp_bar_fg { display: block; height: 100%; background: var(--dsp-c, #1d4ed8); border-radius: 6px; }
+    .o_dsp_layout .o_dsp_card { cursor: grab; outline: 2px dashed rgba(29, 78, 216, .35); outline-offset: -6px; user-select: none;
+        canvas { pointer-events: none; } }
+    .o_dsp_resize { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; cursor: nwse-resize; z-index: 2; font-size: 12px; box-shadow: 0 6px 14px -6px rgba(29, 78, 216, .8); }
+    &:fullscreen { overflow: auto; }
+    .o_dsp_click { cursor: pointer; }
+    .o_dsp_num.o_dsp_click:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+    tr.o_dsp_click:hover td { background: #f5f8ff; }
+    .o_dsp_ai { background: linear-gradient(135deg, #eef2ff, #f5f3ff); border: 1px solid #e0e7ff; border-radius: 14px; }
+    .o_dsp_insights li { margin-bottom: 6px; }
+    @media print {
+        .o_dsp_bar .ms-auto, .o_dsp_resize, .alert { display: none !important; }
+        .o_dsp_card { break-inside: avoid; box-shadow: none; }
+    }
+    .o_dsp_bbar { position: relative; height: 12px; border-radius: 8px; background: #eef2ff; margin-top: 10px; overflow: hidden;
+        span { display: block; height: 100%; background: var(--dsp-c, #1d4ed8); border-radius: 8px; } }
+    .o_dsp_heat td { font-variant-numeric: tabular-nums; }
+    .o_dsp_iframe { width: 100%; flex: 1; min-height: 260px; border: 0; border-radius: 10px; }
+    .o_dsp_h_l .o_dsp_iframe { min-height: 400px; }
+    .o_dsp_slides .o_dsp_card { grid-column: span 12 !important; min-height: 70vh;
+        .o_dsp_canvas { height: 60vh !important; } .o_dsp_num { font-size: 72px; } }
+    .o_dsp_notes { margin-top: 14px; padding: 12px 14px; background: #f8fafc; border-radius: 10px; color: #374151; white-space: pre-line; }
+    .o_dsp_chat { max-width: 900px; }
+    .o_dsp_msg { padding: 8px 12px; border-radius: 12px; margin-bottom: 6px; white-space: pre-line; max-width: 85%;
+        &.user { background: #1d4ed8; color: #fff; margin-left: auto; } &.assistant { background: #fff; border: 1px solid #e0e7ff; } }
+    @media (max-width: 991px) { .o_dsp_card { grid-column: span 12 !important; } }
+}

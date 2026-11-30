@@ -1,0 +1,163 @@
+<odoo>
+    <!-- KPIs -->
+    <record id="dsp_kpi_view_list" model="ir.ui.view">
+        <field name="name">dsp.kpi.list</field>
+        <field name="model">dsp.kpi</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="period"/>
+                <field name="value"/>
+                <field name="target"/>
+                <field name="achievement" widget="progressbar"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="last_run" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="dsp_kpi_view_form" model="ir.ui.view">
+        <field name="name">dsp.kpi.form</field>
+        <field name="model">dsp.kpi</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_compute" type="object" string="Calculate now" class="btn-primary" invisible="mode == 'manual'"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Monthly revenue"/></h1></div>
+                    <group>
+                        <group string="How it is calculated">
+                            <field name="mode" widget="radio"/>
+                            <field name="children_op" invisible="mode != 'children'"/>
+                            <field name="model_id" invisible="mode != 'model'" required="mode == 'model'" options="{'no_create': True}"/>
+                            <field name="model_name" invisible="1"/>
+                            <field name="aggregation" invisible="mode != 'model'"/>
+                            <field name="measure_field_id" invisible="mode != 'model' or aggregation == 'count'" options="{'no_create': True}"/>
+                            <field name="date_field_id" invisible="mode != 'model'" options="{'no_create': True}"/>
+                            <field name="domain" widget="domain" options="{'model': 'model_name', 'in_dialog': True}" invisible="mode != 'model' or not model_name"/>
+                        </group>
+                        <group string="Target">
+                            <field name="period"/>
+                            <field name="target"/>
+                            <field name="higher_is_better"/>
+                            <field name="value" readonly="mode != 'manual'"/>
+                            <field name="achievement" widget="progressbar"/>
+                            <field name="parent_id"/>
+                            <field name="user_id"/>
+                            <field name="last_run"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Child KPIs" name="children">
+                            <field name="child_ids">
+                                <tree><field name="name"/><field name="value"/><field name="target"/><field name="achievement" widget="progressbar"/></tree>
+                            </field>
+                        </page>
+                        <page string="History" name="history">
+                            <field name="value_ids" readonly="1">
+                                <tree><field name="date"/><field name="value"/><field name="target"/></tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="dsp_kpi_action" model="ir.actions.act_window">
+        <field name="name">KPIs</field>
+        <field name="res_model">dsp.kpi</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create your first KPI</p>
+            <p>Set a target per month, quarter or year. Values are calculated every hour from Odoo data or rolled up from child KPIs. Use Import / Export to load many at once.</p></field>
+    </record>
+
+    <!-- Data sources -->
+    <record id="dsp_dataset_view_list" model="ir.ui.view">
+        <field name="name">dsp.dataset.list</field>
+        <field name="model">dsp.dataset</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="row_count"/>
+                <field name="last_refresh"/>
+                <field name="error" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="dsp_dataset_view_form" model="ir.ui.view">
+        <field name="name">dsp.dataset.form</field>
+        <field name="model">dsp.dataset</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_refresh" type="object" string="Refresh data" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Budget 2026 (Excel)"/></h1></div>
+                    <div class="alert alert-danger" role="alert" invisible="not error"><field name="error"/></div>
+                    <group>
+                        <group>
+                            <field name="kind" widget="radio"/>
+                            <field name="file" filename="file_name" invisible="kind != 'file'"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="url" invisible="kind != 'url'" placeholder="https://api.example.com/sales"/>
+                            <field name="json_path" invisible="kind != 'url'"/>
+                            <field name="headers" invisible="kind != 'url'" placeholder='{"Authorization": "Bearer ..."}'/>
+                            <field name="db_host" invisible="kind not in ('postgres', 'mysql')"/>
+                            <field name="db_port" invisible="kind not in ('postgres', 'mysql')"/>
+                            <field name="db_name" invisible="kind not in ('postgres', 'mysql')"/>
+                            <field name="db_user" invisible="kind not in ('postgres', 'mysql')"/>
+                            <field name="db_password" password="True" invisible="kind not in ('postgres', 'mysql')"/>
+                            <field name="auto_refresh" invisible="kind == 'file'"/>
+                        </group>
+                        <group>
+                            <field name="row_count"/>
+                            <field name="columns"/>
+                            <field name="last_refresh"/>
+                        </group>
+                    </group>
+                    <div invisible="kind not in ('postgres', 'mysql')">
+                        <label for="query"/>
+                        <field name="query" widget="code" options="{'mode': 'sql'}" placeholder="SELECT region, amount FROM sales"/>
+                    </div>
+                    <label for="python_code"/>
+                    <field name="python_code" widget="code" options="{'mode': 'python'}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="dsp_dataset_action" model="ir.actions.act_window">
+        <field name="name">Data sources</field>
+        <field name="res_model">dsp.dataset</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a data source</p>
+            <p>Upload a CSV or Excel file, read a JSON API or an external PostgreSQL / MySQL database, then chart it like any Odoo data.</p></field>
+    </record>
+
+    <menuitem id="menu_dsp_kpi" name="KPIs" parent="menu_dsp_root" action="dsp_kpi_action" sequence="20"/>
+    <menuitem id="menu_dsp_dataset" name="Data sources" parent="menu_dsp_config" action="dsp_dataset_action" sequence="30"/>
+
+    <record id="dsp_cron_kpi" model="ir.cron">
+        <field name="name">Dashboard Studio: calculate KPIs</field>
+        <field name="model_id" ref="model_dsp_kpi"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_compute()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+    <record id="dsp_cron_dataset" model="ir.cron">
+        <field name="name">Dashboard Studio: refresh data sources</field>
+        <field name="model_id" ref="model_dsp_dataset"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_refresh()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>
