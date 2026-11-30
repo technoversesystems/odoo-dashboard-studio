@@ -1,0 +1,136 @@
+<odoo>
+    <record id="dsp_dashboard_view_form_share" model="ir.ui.view">
+        <field name="name">dsp.dashboard.form.share</field>
+        <field name="model">dsp.dashboard</field>
+        <field name="inherit_id" ref="dsp_dashboard_view_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_export_xlsx" type="object" string="Export to Excel" icon="fa-file-excel-o"/>
+            </header>
+            <notebook position="inside">
+                <page string="Access &amp; sharing" name="share">
+                    <group>
+                        <group string="Who can see it">
+                            <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <div colspan="2" class="text-muted small">Empty = everyone with Dashboard Studio access. Designers always see every dashboard.</div>
+                        </group>
+                        <group string="Public link">
+                            <field name="share_url" widget="CopyClipboardChar" attrs="{'invisible': [('share_url', '=', False)]}"/>
+                            <field name="share_user_id" attrs="{'invisible': [('share_url', '=', False)]}"/>
+                            <div colspan="2">
+                                <button name="action_create_share_link" type="object" string="Create public link" class="btn-secondary"
+                                        confirm="Anyone with the link will see this dashboard's numbers, computed with your access rights. Continue?" attrs="{'invisible': [('share_url', '!=', False)]}"/>
+                                <button name="action_revoke_share_link" type="object" string="Revoke link" class="btn-link text-danger" attrs="{'invisible': [('share_url', '=', False)]}"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group string="E-mail digest">
+                        <group>
+                            <field name="digest_interval"/>
+                            <field name="digest_user_ids" widget="many2many_tags" options="{'no_create': True}" attrs="{'invisible': [('digest_interval', '=', 'none')]}"/>
+                            <field name="digest_last" attrs="{'invisible': [('digest_last', '=', False)]}"/>
+                        </group>
+                        <group>
+                            <button name="action_send_digest" type="object" string="Send digest now" class="btn-secondary" attrs="{'invisible': [('digest_user_ids', '=', False)]}"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="dsp_cron_digest" model="ir.cron">
+        <field name="name">Dashboard Studio: e-mail digests</field>
+        <field name="model_id" ref="model_dsp_dashboard"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_digest()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="numbercall">-1</field>
+    </record>
+
+    <template id="dsp_share_page" name="Shared dashboard">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex"/>
+                <title t-esc="dash.name"/>
+                <script type="text/javascript" src="/web/static/lib/Chart/Chart.js"/>
+                <style>
+                    body{margin:0;background:#f4f6fb;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111827}
+                    .top{background:#fff;border-bottom:1px solid #e5e7eb;padding:18px 28px}.nav{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+                    .nav select{padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff}.back{color:#1d4ed8;text-decoration:none;font-weight:600;margin-right:6px}.top h1{margin:0;font-size:22px}.top p{margin:4px 0 0;color:#6b7280}
+                    .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;padding:24px 28px}
+                    .card{background:#fff;border:1px solid rgba(4,8,22,.07);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px -22px rgba(4,8,22,.35);min-width:0}
+                    .card h3{margin:0 0 10px;font-size:15px}.num{font-size:36px;font-weight:700}.sub{color:#6b7280;font-size:13px}
+                    .cv{position:relative;height:280px}.s .cv{height:180px}.l .cv{height:400px}
+                    table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border-bottom:1px solid #f1f5f9}td.v{text-align:right;font-weight:600}
+                    .err{color:#b91c1c}.foot{text-align:center;color:#9ca3af;font-size:12px;padding:0 0 24px}
+                    @media(max-width:900px){.card{grid-column:span 12!important}}
+                </style>
+            </head>
+            <body>
+                <div class="top">
+                    <form t-if="app" method="get" action="/dashboard/app" class="nav">
+                        <a href="/web" class="back">&#8592; Odoo</a>
+                        <select name="dashboard_id" onchange="this.form.submit()">
+                            <option t-foreach="boards" t-as="b" t-att-value="b.id" t-att-selected="b == dash" t-esc="b.name"/>
+                        </select>
+                        <select name="preset" onchange="this.form.submit()">
+                            <option t-foreach="data['presets'][:-1]" t-as="p" t-att-value="p[0]" t-att-selected="p[0] == data['preset']" t-esc="p[1]"/>
+                        </select>
+                    </form>
+                    <h1 t-esc="dash.name or 'Dashboards'"/><p t-if="dash.description" t-esc="dash.description"/>
+                    <p t-if="app and not dash">No dashboard yet. Create one in Dashboard Studio &gt; Configuration.</p>
+                </div>
+                <div class="grid">
+                    <t t-foreach="data['items']" t-as="item">
+                        <div t-attf-class="card #{item['height']}" t-attf-style="grid-column: span #{item['width']}">
+                            <h3 t-esc="item['name']"/>
+                            <div t-if="item['error']" class="err" t-esc="item['error']"/>
+                            <iframe t-elif="item['type'] == 'iframe'" t-att-src="item.get('url')" style="width:100%;height:300px;border:0" sandbox="allow-scripts allow-same-origin allow-popups"/>
+                            <table t-elif="item['type'] == 'records'">
+                                <tr t-foreach="item.get('rows') or []" t-as="r"><td t-esc="r[1]"/><td class="v" t-esc="r[2] if r[2] is not False else ''"/></tr>
+                            </table>
+                            <table t-elif="item['type'] == 'heatmap'">
+                                <tr><td/><td t-foreach="item.get('series') or []" t-as="sr" class="v" t-esc="sr['label']"/></tr>
+                                <tr t-foreach="item['labels']" t-as="lb"><td t-esc="lb"/><td t-foreach="item.get('series') or []" t-as="sr" class="v" t-esc="sr['values'][lb_index]"/></tr>
+                            </table>
+                            <t t-elif="item['type'] in ('kpi', 'gauge', 'bullet', 'kpi_target')">
+                                <div class="num" t-attf-style="color: #{item['color']}"><t t-esc="item['prefix']"/><t t-esc="'{:,.2f}'.format(item['total'] or 0).rstrip('0').rstrip('.')"/><t t-esc="item['suffix']"/></div>
+                                <div class="sub" t-if="item['type'] in ('gauge', 'bullet', 'kpi_target') and item['target']">Target <t t-esc="'{:,.0f}'.format(item['target'])"/></div>
+                            </t>
+                            <table t-elif="item['type'] == 'table'">
+                                <tr t-foreach="zip(item['labels'], item['values'])" t-as="lv"><td t-esc="lv[0]"/><td class="v" t-esc="'{:,.2f}'.format(lv[1] or 0).rstrip('0').rstrip('.')"/></tr>
+                            </table>
+                            <div t-else="" class="cv"><canvas t-att-data-item="item['id']"/></div>
+                        </div>
+                    </t>
+                </div>
+                <div class="foot" t-if="not app">Live dashboard · read only</div>
+                <script type="text/javascript">
+                    (function () {
+                        var data = <t t-raw="data_json"/>;
+                        var P = ['#1d4ed8', '#0e9384', '#f59e0b', '#7c3aed', '#e11d48', '#16a34a', '#0891b2', '#c2410c', '#64748b', '#db2777'];
+                        data.items.forEach(function (it) {
+                            var c = document.querySelector('canvas[data-item="' + it.id + '"]');
+                            if (!c || it.error || !window.Chart) { return; }
+                            if (it.type === 'scatter') { return; }
+                            var multi = it.type === 'pie' || it.type === 'donut';
+                            if (it.type === 'radar') { multi = false; }
+                            var v2 = !Chart.register;  // Chart.js 2 (Odoo 14-16) has no Chart.register
+                            var type = {area: 'line', donut: 'doughnut', stacked: 'bar', multiline: 'bar', hbar: v2 ? 'horizontalBar' : 'bar'}[it.type] || it.type;
+                            new Chart(c, {type: type, data: {labels: it.labels, datasets: [{label: it.measure, data: it.values, fill: it.type === 'area', tension: .35,
+                                backgroundColor: multi ? it.labels.map(function (_, i) { return P[i % P.length]; }) : it.color + (it.type === 'area' ? '33' : 'cc'),
+                                borderColor: multi ? '#fff' : it.color, borderWidth: 2}]},
+                                options: v2 ? {responsive: true, maintainAspectRatio: false, legend: {display: multi}, scales: multi ? {} : {yAxes: [{ticks: {beginAtZero: true}}], xAxes: [{ticks: {beginAtZero: true}}]}}
+                                    : {responsive: true, maintainAspectRatio: false, indexAxis: it.type === 'hbar' ? 'y' : 'x', plugins: {legend: {display: multi}}}});
+                        });
+                    })();
+                </script>
+            </body>
+        </html>
+    </template>
+</odoo>

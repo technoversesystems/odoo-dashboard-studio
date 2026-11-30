@@ -1,0 +1,28 @@
+<odoo>
+    <record id="dsp_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.dsp</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-key="dashboard_studio_pro" string="Dashboard Studio" groups="base.group_system">
+                    <h2>AI assistant</h2><div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">AI provider</span><div class="text-muted">Used to build charts from questions and to explain dashboards. Your own API key; data is sent to the provider you choose.</div>
+                            <field name="dsp_ai_provider"/>
+                            <div class="mt-2"><field name="dsp_ai_key" password="True" placeholder="API key"/></div>
+                            <div class="mt-2"><field name="dsp_ai_model" placeholder="Default model"/></div>
+                        </div></div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="dsp_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'dashboard_studio_pro'}</field>
+    </record>
+    <menuitem id="menu_dsp_settings" name="Settings" parent="menu_dsp_config" action="dsp_settings_action" sequence="1" groups="base.group_system"/>
+</odoo>
