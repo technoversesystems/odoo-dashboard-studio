@@ -1,0 +1,159 @@
+<odoo>
+    <record id="dsp_item_view_form" model="ir.ui.view">
+        <field name="name">dsp.item.form</field>
+        <field name="model">dsp.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Revenue by month"/></h1></div>
+                    <group>
+                        <group string="Data">
+                            <field name="dashboard_id" invisible="context.get('default_dashboard_id')"/>
+                            <field name="source" widget="radio" options="{'horizontal': true}"/>
+                            <field name="model_id" options="{'no_create': True}" placeholder="e.g. Sales Order" attrs="{'invisible': ['|', ('source', '!=', 'model'), ('chart_type', 'in', ['iframe', 'kpi_target'])], 'required': ['&amp;', ('source', '=', 'model'), ('chart_type', 'not in', ['iframe', 'kpi_target'])]}"/>
+                            <field name="dataset_id" options="{'no_create': True}" attrs="{'invisible': [('source', '!=', 'dataset')], 'required': [('source', '=', 'dataset')]}"/>
+                            <field name="ds_label" placeholder="column name" attrs="{'invisible': [('source', '!=', 'dataset')], 'required': [('source', '=', 'dataset')]}"/>
+                            <field name="ds_value" placeholder="column name, empty = count rows" attrs="{'invisible': [('source', '!=', 'dataset')]}"/>
+                            <field name="ds_series" attrs="{'invisible': ['|', ('source', '!=', 'dataset'), ('chart_type', 'not in', ['stacked', 'heatmap'])]}"/>
+                            <field name="model_name" invisible="1"/>
+                            <field name="aggregation" attrs="{'invisible': ['|', ('source', '=', 'sql'), ('chart_type', 'in', ['iframe', 'kpi_target'])]}"/>
+                            <field name="measure_field_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('source', '!=', 'model'), ('aggregation', '=', 'count')], 'required': ['&amp;', '&amp;', ('source', '=', 'model'), ('aggregation', '!=', 'count'), ('chart_type', 'not in', ['iframe', 'kpi_target'])]}"/>
+                            <field name="formula" placeholder="optional, e.g. a / b" attrs="{'invisible': [('source', '!=', 'model')]}"/>
+                            <field name="aggregation2" attrs="{'invisible': ['|', ('source', '!=', 'model'), '&amp;', ('formula', '=', False), ('chart_type', 'not in', ['multiline', 'scatter'])]}"/>
+                            <field name="measure2_field_id" options="{'no_create': True}" attrs="{'invisible': ['|', '|', ('source', '!=', 'model'), '&amp;', ('formula', '=', False), ('chart_type', 'not in', ['multiline', 'scatter']), ('aggregation2', '=', 'count')]}"/>
+                            <field name="domain" widget="domain" options="{'model': 'model_name', 'in_dialog': True}" attrs="{'invisible': ['|', ('source', '!=', 'model'), ('model_name', '=', False)]}"/>
+                        </group>
+                        <group string="Display">
+                            <field name="chart_type" widget="radio"/>
+                            <field name="groupby_field_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('source', '!=', 'model'), ('chart_type', 'in', ['kpi', 'gauge', 'bullet', 'records', 'iframe', 'kpi_target'])], 'required': ['&amp;', ('source', '=', 'model'), ('chart_type', 'not in', ['kpi', 'gauge', 'bullet', 'records', 'iframe', 'kpi_target'])]}"/>
+                            <field name="groupby2_field_id" options="{'no_create': True}" attrs="{'invisible': ['|', ('source', '!=', 'model'), ('chart_type', 'not in', ['stacked', 'heatmap'])], 'required': ['&amp;', ('source', '=', 'model'), ('chart_type', 'in', ['stacked', 'heatmap'])]}"/>
+                            <field name="iframe_url" placeholder="https://" attrs="{'invisible': [('chart_type', '!=', 'iframe')], 'required': [('chart_type', '=', 'iframe')]}"/>
+                            <field name="kpi_id" attrs="{'invisible': [('chart_type', '!=', 'kpi_target')], 'required': [('chart_type', '=', 'kpi_target')]}"/>
+                            <field name="sort_by" attrs="{'invisible': [('chart_type', 'in', ['kpi', 'gauge', 'bullet', 'records', 'iframe', 'kpi_target'])]}"/>
+                            <field name="show_values" attrs="{'invisible': [('chart_type', 'not in', ['bar', 'hbar', 'line', 'area', 'stacked', 'multiline', 'pie', 'donut'])]}"/>
+                            <field name="use_currency"/>
+                            <field name="target" attrs="{'invisible': [('chart_type', 'not in', ['gauge', 'bullet'])], 'required': [('chart_type', 'in', ['gauge', 'bullet'])]}"/>
+                            <field name="date_field_id" options="{'no_create': True}"/>
+                            <field name="trend_field_id" options="{'no_create': True}" attrs="{'invisible': [('chart_type', '!=', 'kpi')]}"/>
+                            <field name="trend_period" attrs="{'invisible': ['|', ('chart_type', '!=', 'kpi'), ('trend_field_id', '=', False)]}"/>
+                            <field name="prefix" attrs="{'invisible': [('chart_type', 'not in', ['kpi', 'gauge', 'table'])]}"/>
+                            <field name="suffix" attrs="{'invisible': [('chart_type', 'not in', ['kpi', 'gauge', 'table'])]}"/>
+                            <field name="groupby_type" invisible="1"/>
+                            <field name="date_interval" attrs="{'invisible': ['|', ('chart_type', 'in', ['kpi', 'gauge']), ('groupby_type', 'not in', ['date', 'datetime'])]}"/>
+                            <field name="limit" attrs="{'invisible': [('chart_type', 'in', ['kpi', 'gauge', 'bullet', 'iframe', 'kpi_target'])]}"/>
+                            <field name="color" widget="color"/>
+                            <field name="width"/>
+                            <field name="height" attrs="{'invisible': [('chart_type', '=', 'kpi')]}"/>
+                        </group>
+                    </group>
+                    <div attrs="{'invisible': [('source', '!=', 'sql')]}">
+                        <label for="sql_query"/>
+                        <field name="sql_query" widget="ace" options="{'mode': 'sql'}" placeholder="SELECT name, amount FROM ..."/>
+                    </div>
+                    <group string="Slide notes"><field name="notes" nolabel="1" colspan="2" placeholder="Talking points shown in slide mode"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="dsp_dashboard_view_list" model="ir.ui.view">
+        <field name="name">dsp.dashboard.list</field>
+        <field name="model">dsp.dashboard</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="item_count" string="Items"/>
+                <button name="action_open" type="object" string="Open" icon="fa-th-large"/>
+            </tree>
+        </field>
+    </record>
+    <record id="dsp_dashboard_view_form" model="ir.ui.view">
+        <field name="name">dsp.dashboard.form</field>
+        <field name="model">dsp.dashboard</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open" type="object" string="Open dashboard" class="btn-primary" icon="fa-th-large"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '!=', False)]}"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Sales overview"/></h1></div>
+                    <field name="description" placeholder="What is this dashboard for?"/>
+                    <group>
+                        <group><field name="theme"/><field name="date_preset"/></group>
+                        <group><field name="auto_refresh"/></group>
+                    </group>
+                    <field name="active" invisible="1"/>
+                    <notebook>
+                        <page string="Items">
+                            <field name="item_ids" context="{'default_dashboard_id': id}">
+                                <tree>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="chart_type"/>
+                                    <field name="model_id"/>
+                                    <field name="aggregation"/>
+                                    <field name="groupby_field_id"/>
+                                    <field name="width"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Filters">
+                            <field name="filter_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" placeholder="e.g. Salesperson"/>
+                                    <field name="relation_model_id" options="{'no_create': True}"/>
+                                    <field name="field_name" placeholder="e.g. user_id"/>
+                                    <field name="domain" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group><field name="company_id" groups="base.group_multi_company"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="dsp_dashboard_action" model="ir.actions.act_window">
+        <field name="name">Configure Dashboards</field>
+        <field name="res_model">dsp.dashboard</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create your first dashboard</p>
+            <p>Add KPI numbers and charts from any Odoo data: sales, invoices, leads, stock, employees...</p></field>
+    </record>
+    <record id="dsp_client_action" model="ir.actions.client">
+        <field name="name">Dashboards</field>
+        <field name="tag">dsp_dashboard</field>
+    </record>
+
+    <record id="dsp_template_wizard_form" model="ir.ui.view">
+        <field name="name">dsp.template.wizard.form</field>
+        <field name="model">dsp.template.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">Pick a ready-made dashboard. Only dashboards for apps installed in this database are listed.
+                    You can change every chart afterwards.</p>
+                <group><field name="template" widget="radio"/></group>
+                <footer>
+                    <button name="action_create" type="object" string="Create dashboard" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="dsp_template_wizard_action" model="ir.actions.act_window">
+        <field name="name">Ready-made dashboards</field>
+        <field name="res_model">dsp.template.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_dsp_root" name="Dashboard Studio" web_icon="dashboard_studio_pro,static/description/icon.png" sequence="44"/>
+    <menuitem id="menu_dsp_view" name="Dashboards" parent="menu_dsp_root" action="dsp_client_action" sequence="10"/>
+    <menuitem id="menu_dsp_config" name="Configuration" parent="menu_dsp_root" sequence="90" groups="group_dsp_manager"/>
+    <menuitem id="menu_dsp_dashboards" name="Dashboards" parent="menu_dsp_config" action="dsp_dashboard_action" sequence="10"/>
+    <menuitem id="menu_dsp_templates" name="Ready-made dashboards" parent="menu_dsp_config" action="dsp_template_wizard_action" sequence="20"/>
+</odoo>

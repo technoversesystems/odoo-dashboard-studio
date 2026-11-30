@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsp_dashboard_user,dsp.dashboard user,model_dsp_dashboard,group_dsp_user,1,0,0,0
+access_dsp_dashboard_manager,dsp.dashboard manager,model_dsp_dashboard,group_dsp_manager,1,1,1,1
+access_dsp_item_user,dsp.item user,model_dsp_item,group_dsp_user,1,0,0,0
+access_dsp_item_manager,dsp.item manager,model_dsp_item,group_dsp_manager,1,1,1,1
+access_dsp_ir_model_manager,ir.model dsp,base.model_ir_model,group_dsp_manager,1,0,0,0
+access_dsp_ir_fields_user,ir.model.fields dsp,base.model_ir_model_fields,group_dsp_user,1,0,0,0
+access_dsp_filter_user,dsp.filter user,model_dsp_filter,group_dsp_user,1,0,0,0
+access_dsp_filter_manager,dsp.filter manager,model_dsp_filter,group_dsp_manager,1,1,1,1
+access_dsp_template_wizard,dsp.template.wizard,model_dsp_template_wizard,group_dsp_manager,1,1,1,1
+access_dsp_kpi_user,dsp.kpi user,model_dsp_kpi,group_dsp_user,1,0,0,0
+access_dsp_kpi_manager,dsp.kpi manager,model_dsp_kpi,group_dsp_manager,1,1,1,1
+access_dsp_kpi_value_user,dsp.kpi.value user,model_dsp_kpi_value,group_dsp_user,1,0,0,0
+access_dsp_kpi_value_manager,dsp.kpi.value manager,model_dsp_kpi_value,group_dsp_manager,1,1,1,1
+access_dsp_dataset_user,dsp.dataset user,model_dsp_dataset,group_dsp_user,1,0,0,0
+access_dsp_dataset_manager,dsp.dataset manager,model_dsp_dataset,group_dsp_manager,1,1,1,1
