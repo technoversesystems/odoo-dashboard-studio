@@ -1,0 +1,51 @@
+<odoo>
+    <record id="module_category_dsp" model="ir.module.category">
+        <field name="name">Dashboard Studio</field>
+    </record>
+    <record id="privilege_dsp" model="res.groups.privilege">
+        <field name="name">Dashboard Studio</field>
+        <field name="category_id" ref="module_category_dsp"/>
+    </record>
+    <record id="group_dsp_user" model="res.groups">
+        <field name="name">Viewer</field>
+        <field name="privilege_id" ref="privilege_dsp"/>
+    </record>
+    <record id="group_dsp_manager" model="res.groups">
+        <field name="name">Designer</field>
+        <field name="privilege_id" ref="privilege_dsp"/>
+        <field name="implied_ids" eval="[(4, ref('group_dsp_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_dsp_user'))]"/>
+    </record>
+    <record id="rule_dsp_dashboard_company" model="ir.rule">
+        <field name="name">Dashboards: companies</field>
+        <field name="model_id" ref="model_dsp_dashboard"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_dsp_dashboard_viewer" model="ir.rule">
+        <field name="name">Dashboards: viewers see dashboards shared with them</field>
+        <field name="model_id" ref="model_dsp_dashboard"/>
+        <field name="domain_force">['|', '&amp;', ('user_ids', '=', False), ('group_ids', '=', False), '|', ('user_ids', 'in', user.id), ('group_ids', 'in', user.all_group_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_dsp_user'))]"/>
+    </record>
+    <record id="rule_dsp_dashboard_designer" model="ir.rule">
+        <field name="name">Dashboards: designers see all</field>
+        <field name="model_id" ref="model_dsp_dashboard"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_dsp_manager'))]"/>
+    </record>
+    <record id="rule_dsp_item_viewer" model="ir.rule">
+        <field name="name">Dashboard items: follow their dashboard</field>
+        <field name="model_id" ref="model_dsp_item"/>
+        <field name="domain_force">['|', '&amp;', ('dashboard_id.user_ids', '=', False), ('dashboard_id.group_ids', '=', False), '|', ('dashboard_id.user_ids', 'in', user.id), ('dashboard_id.group_ids', 'in', user.all_group_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('group_dsp_user'))]"/>
+    </record>
+    <record id="rule_dsp_item_designer" model="ir.rule">
+        <field name="name">Dashboard items: designers see all</field>
+        <field name="model_id" ref="model_dsp_item"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_dsp_manager'))]"/>
+    </record>
+</odoo>
